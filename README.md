@@ -8,20 +8,30 @@ A build pipeline should make dependencies and downstream failures explicit. This
 
 The runner executes predefined demonstration stages while reporting success, failure or skipped stages. The dependency planner accepts explicit `depends_on` relationships or a default predecessor, validates names, detects a dependency cycle and marks stages blocked when prerequisites fail.
 
+### Dependency scheduling and failure propagation
+
+The graph planner validates dependency names, repeatedly selects ready stages and blocks downstream stages whose prerequisites did not succeed.
+
 ```mermaid
 flowchart TD
-    A["Build stage definitions"]
-    B["Execute known demo actions"]
-    C["Resolve stage dependency graph"]
-    D["Failure propagation report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Stage definitions"] --> B{"Unique names and known dependencies?"}
+    B -->|No| X["Reject invalid graph"]
+    B -->|Yes| C["Initialize pending stages and status map"]
+    C --> D{"Pending stages remain?"}
+    D -->|No| M["Report execution order and failures"]
+    D -->|Yes| E["Find stages with completed dependency records"]
+    E --> F{"Ready stages exist?"}
+    F -->|No| Y["Reject dependency cycle"]
+    F -->|Yes| G{"All dependencies successful?"}
+    G -->|No| H["Mark stage blocked"]
+    G -->|Yes| I{"Demo action is failure?"}
+    I -->|Yes| J["Mark stage failed"]
+    I -->|No| K["Mark stage successful"]
+    H --> L["Record outcome and remove stage from pending"]
+    J --> L
+    K --> L
+    L --> D
 ```
-
-The two branches use the same input. `stage_dependency_graph.py` contributes its own findings to the report assembled by `build_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 

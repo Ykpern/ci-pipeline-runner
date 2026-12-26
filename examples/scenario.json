@@ -1,0 +1,20 @@
+{
+  "stages": [
+    {
+      "name": "compile",
+      "action": "compile"
+    },
+    {
+      "name": "test",
+      "action": "test"
+    },
+    {
+      "name": "quality",
+      "action": "failure"
+    },
+    {
+      "name": "package",
+      "action": "package"
+    }
+  ]
+}
